@@ -1,0 +1,16 @@
+goose-webgpu
+Copyright (c) 2026 Lemon4ksan (Komolov Arsenii)
+
+This product includes software developed by Lemon4ksan
+(https://github.com/Lemon4ksan/goose-webgpu).
+
+Third-party attributions and runtime dependencies:
+
+- wgpu-native (https://github.com/gfx-rs/wgpu-native), dual-licensed under
+  MIT or Apache-2.0. Loaded dynamically at runtime (`wgpu_native.dll` /
+  `libwgpu_native.so` / `libwgpu_native.dylib`); pinned release assets can
+  be fetched into `vendor/wgpu/` using `tools/fetch_wgpu.py`.
+
+- WebGPU C headers (`webgpu.h` from https://github.com/webgpu-native/webgpu-headers),
+  licensed under BSD-3-Clause. Constant definitions in `wgpu/constants.goose`
+  are generated from the official WebGPU and wgpu-native C headers.
