@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.sh text eol=lf
+.githooks/* text eol=lf
+wgpu/constants.goose linguist-generated=true
+vendor/** linguist-vendored

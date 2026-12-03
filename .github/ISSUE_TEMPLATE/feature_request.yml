@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose a new WebGPU binding, helper, or tooling improvement
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What WebGPU or wgpu-native capability is missing or awkward?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: Suggested Goose function signatures, struct fields, or behavior.
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+# Build artifacts and fetched binaries
+vendor/
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+
+# Tool caches
+.lit/
+.ruff_cache/
+__pycache__/
+*.pyc
+scratch/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

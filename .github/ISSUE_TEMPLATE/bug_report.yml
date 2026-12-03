@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a defect in goose-webgpu bindings, C11 shims, or codegen
+title: "[bug]: "
+labels: ["bug", "needs-repro"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Concise description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Minimal Goose code or command sequence that reproduces the issue.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, architecture, GPU/backend (D3D12/Metal/Vulkan/software), Goose version, and wgpu-native version.
+      placeholder: "Windows 11 x64, Vulkan (RTX 3060), goose v2026.4, wgpu-native v29.0.1.1"
+    validations:
+      required: true

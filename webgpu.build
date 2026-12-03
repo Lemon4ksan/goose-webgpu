@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Lemon4ksan
+
+// goose-webgpu package build sidecar: compiles the C11 dynamic wgpu-native
+// bridge. The wgpu-native shared library (`wgpu_native.dll`,
+// `libwgpu_native.so`, `libwgpu_native.dylib`) is discovered and loaded at
+// runtime without link-time SDK headers or import libraries.
+c_sources_windows = [
+    "shim/wgpu_bridge.c",
+    "shim/wgpu_pipelines.c",
+    "shim/wgpu_commands.c",
+];
+c_sources_linux = [
+    "shim/wgpu_bridge.c",
+    "shim/wgpu_pipelines.c",
+    "shim/wgpu_commands.c",
+];
+c_sources_macos = [
+    "shim/wgpu_bridge.c",
+    "shim/wgpu_pipelines.c",
+    "shim/wgpu_commands.c",
+];
+c_libs_linux = ["dl"];
+c_flags_cc = ["-std=c11"];
+c_flags_cc_windows = ["-std=c11", "-mstackrealign"];
+c_flags_msvc = ["/std:c11"];
+exclude = ["vendor", "tools", "tests", "examples", "scratch"];
