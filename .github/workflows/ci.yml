@@ -32,6 +32,10 @@ jobs:
         run: |
           python tools/licensing.py --check
 
+      - name: Check generated internals logbook
+        run: |
+          python tools/logbook.py --check
+
       - name: Lint Python tools with Ruff
         run: |
           python -m pip install --quiet ruff
@@ -66,17 +70,19 @@ jobs:
 
       - name: Compile C11 shims with gcc (zero SDK headers)
         run: |
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
           for f in shim/wgpu_bridge.c shim/wgpu_pipelines.c shim/wgpu_commands.c; do
-            gcc -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o /tmp/goose_webgpu_gcc.o
+            gcc -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o "$tmp_dir/$(basename "$f" .c).o"
           done
-          rm -f /tmp/goose_webgpu_gcc.o
 
       - name: Compile C11 shims with clang (zero SDK headers)
         run: |
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
           for f in shim/wgpu_bridge.c shim/wgpu_pipelines.c shim/wgpu_commands.c; do
-            clang -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o /tmp/goose_webgpu_clang.o
+            clang -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o "$tmp_dir/$(basename "$f" .c).o"
           done
-          rm -f /tmp/goose_webgpu_clang.o
 
       - name: Fetch wgpu-native v29.0.1.1 and verify ABI, layouts, and constants
         run: |

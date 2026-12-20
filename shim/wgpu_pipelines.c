@@ -6,6 +6,9 @@
 
 #include "wgpu_bridge_internal.h"
 
+// Defense(handle_alloc_rollback): releases WGPUShaderModule immediately when
+// gw_internal_alloc returns GW_HANDLE_NONE because the 4096-slot table is full.
+// Cost: leaked native shader objects exhaust backend driver memory on overflow.
 int32_t goose_wgpu_create_shader_module_wgsl(
     uint32_t  device_handle,
     GwBytesRo wgsl_source,
@@ -50,6 +53,9 @@ int32_t goose_wgpu_create_shader_module_wgsl(
     return GW_OK;
 }
 
+// Defense(bgl_entry_cap): rejects negative, null-with-nonzero-length, or >64
+// bind group layout entry slices before writing into fixed c_entries[64].
+// Cost: unvalidated slice counts overflow the stack buffer or dereference NULL.
 int32_t goose_wgpu_create_bind_group_layout(
     uint32_t       device_handle,
     GwBglEntriesRo entries,
@@ -444,6 +450,9 @@ int32_t goose_wgpu_create_render_pipeline(
     return GW_OK;
 }
 
+// Defense(handle_alloc_rollback): releases the WGPUBindGroupLayout returned by
+// wgpuRenderPipelineGetBindGroupLayout if no generational handle slot is free.
+// Cost: pool exhaustion leaks native bind group layout handles in wgpu-native.
 int32_t goose_wgpu_render_pipeline_get_bind_group_layout(
     uint32_t  pipeline_handle,
     uint32_t  group_index,

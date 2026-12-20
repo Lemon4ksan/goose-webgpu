@@ -174,6 +174,9 @@ fn queue_submit_one(q: Queue, cmd: CommandBuffer) -> WgpuError {
     return error_from_code(native_wgpu_queue_submit(q.handle, arr[..]));
 }
 
+// Quirk(temp_handle_vec_alloc): allocates a temporary u32[>..] handle vector on
+// each call to unpack CommandBuffer handles before native_wgpu_queue_submit.
+// Cost: per-submit heap allocation adds allocator churn in multi-cmd loops.
 fn queue_submit(q: Queue, cmds: const CommandBuffer[:]) -> WgpuError {
     var handles: u32[>..] = [];
     for i in 0..cmds.len {

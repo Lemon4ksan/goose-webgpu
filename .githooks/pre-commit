@@ -38,16 +38,16 @@ if [ -n "$STAGED_C" ]; then
     fi
     if command -v "$CC_BIN" >/dev/null 2>&1; then
         echo "[pre-commit] Compiling staged C11 shims with $CC_BIN..."
-        TMP_OBJ="${TMPDIR:-/tmp}/goose_webgpu_precommit.o"
+        TMP_DIR="$(mktemp -d)"
         for f in $STAGED_C; do
             if [ -f "$f" ]; then
-                if ! "$CC_BIN" -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o "$TMP_OBJ"; then
-                    rm -f "$TMP_OBJ"
+                if ! "$CC_BIN" -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o "$TMP_DIR/precommit.o"; then
+                    rm -rf "$TMP_DIR"
                     exit 1
                 fi
             fi
         done
-        rm -f "$TMP_OBJ"
+        rm -rf "$TMP_DIR"
     fi
 fi
 

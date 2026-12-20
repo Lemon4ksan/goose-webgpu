@@ -210,6 +210,9 @@ fn finish_command_encoder(
     return CommandBuffer { handle: h }, error_from_code(code);
 }
 
+// Defense(encoder_handle_clear): rejects HANDLE_NONE locally and zeroes
+// enc.handle after native_wgpu_release so double-release calls stay no-ops.
+// Cost: reusing a released handle relies solely on slot generation checks.
 fn release_command_encoder(enc: CommandEncoder&) {
     if enc.handle == HANDLE_NONE { return; }
     native_wgpu_release(enc.handle);
@@ -562,6 +565,9 @@ fn render_pass_draw_indexed_indirect(
     ));
 }
 
+// Defense(pass_handle_clear): rejects HANDLE_NONE before calling C and clears
+// pass.handle after ending the pass so ended passes are not finalized twice.
+// Cost: double-ending a render pass triggers backend validation errors.
 fn render_pass_end(pass: RenderPass&) -> WgpuError {
     if pass.handle == HANDLE_NONE { return WgpuError.InvalidHandle; }
     let err = error_from_code(native_wgpu_render_pass_end(pass.handle));
