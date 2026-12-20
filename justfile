@@ -38,6 +38,14 @@ fmt-check:
 license-check:
     python tools/licensing.py --check
 
+# Regenerate docs/internals.md from source logbook annotations
+logbook:
+    python tools/logbook.py
+
+# Validate logbook annotations and verify docs/internals.md is up to date
+logbook-check:
+    python tools/logbook.py --check
+
 # Fetch pinned wgpu-native v29.0.1.1 shared binary and headers
 fetch-wgpu:
     python tools/fetch_wgpu.py
@@ -74,12 +82,12 @@ example:
 # Compile all C11 bridge shims with strict warning flags
 [unix]
 shims:
+    tmp_dir="${SHIM_TMPDIR:-$(mktemp -d)}"; \
+    if [ -z "${SHIM_TMPDIR:-}" ]; then trap 'rm -rf "$tmp_dir"' EXIT; fi; \
     for f in shim/wgpu_bridge.c shim/wgpu_pipelines.c shim/wgpu_commands.c; do \
-        gcc -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o /tmp/goose_webgpu_shim.o; \
+        gcc -std=c11 -O2 -Wall -Wextra -Werror -c "$f" -o "$tmp_dir/$(basename "$f" .c).o"; \
     done
-    rm -f /tmp/goose_webgpu_shim.o
 
 [windows]
 shims:
-    foreach ($f in @('shim/wgpu_bridge.c','shim/wgpu_pipelines.c','shim/wgpu_commands.c')) { gcc -std=c11 -O2 -Wall -Wextra -Werror -c $f -o "$env:TEMP\goose_webgpu_shim.o"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
-    Remove-Item -Force -ErrorAction SilentlyContinue "$env:TEMP\goose_webgpu_shim.o"
+    $tmpDir = if ($env:SHIM_TMPDIR) { $env:SHIM_TMPDIR } else { Join-Path ([System.IO.Path]::GetTempPath()) ("goose_webgpu_shim_" + [guid]::NewGuid().ToString("N")) }; New-Item -ItemType Directory -Force $tmpDir | Out-Null; try { foreach ($f in @('shim/wgpu_bridge.c','shim/wgpu_pipelines.c','shim/wgpu_commands.c')) { gcc -std=c11 -O2 -Wall -Wextra -Werror -c $f -o (Join-Path $tmpDir 'shim.o'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } } finally { if (-not $env:SHIM_TMPDIR) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmpDir } }

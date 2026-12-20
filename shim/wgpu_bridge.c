@@ -6,6 +6,10 @@
 
 #include "wgpu_bridge_internal.h"
 
+// Quirk(single_thread_global): g_wgpu stores the resolved API table, 4096-slot
+// handle table, and 64-entry error ring with zero mutex protection; callers
+// must serialize init, callbacks, and object release on one owner thread.
+// Cost: concurrent bridge calls race on slots, generations, and err_ring.
 static struct {
     int           initialized;
 #ifdef _WIN32
@@ -81,6 +85,9 @@ void gw_internal_push_error(uint32_t err_type, WGPUStringView msg) {
     g_wgpu.err_count++;
 }
 
+// Invariant(handle_gen_packing): encodes handles as (gen << 12) | (idx & 0xFFFu)
+// and wraps 20-bit generation counters past 0 to 1 while retaining slot_gens.
+// Cost: reusing generation 0 or clearing counters aliases stale handles.
 uint32_t gw_internal_alloc(uint32_t kind, void *ptr) {
     if (!ptr || kind == GW_KIND_NONE) {
         return GW_HANDLE_NONE;
@@ -965,6 +972,9 @@ static void gw_on_uncaptured_error(
     gw_internal_push_error((uint32_t)type, message);
 }
 
+// Quirk(device_lost_noop): callback ignores device loss reason and message
+// instead of enqueueing into err_ring, so lost devices surface only later.
+// Cost: callers cannot observe device-loss diagnostics through error polling.
 static void gw_on_device_lost(
     const WGPUDevice    *device,
     WGPUDeviceLostReason reason,
@@ -1566,6 +1576,10 @@ static void gw_on_buffer_map(
     }
 }
 
+// Defense(sync_map_bounds): validates offset <= bsize and dst.len <= bsize -
+// offset before wgpuBufferMapAsync, polls via stack-local GwMapReq, and unmaps
+// on null mapped pointers or after memcpy completes.
+// Cost: overflowed ranges read past mapped memory or leave buffers locked.
 int32_t goose_wgpu_buffer_read_sync(
     uint32_t  device_handle,
     uint32_t  buffer_handle,

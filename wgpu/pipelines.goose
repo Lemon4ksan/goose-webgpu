@@ -103,6 +103,9 @@ fn release_bind_group_layout(bgl: BindGroupLayout&) {
     bgl.handle = HANDLE_NONE;
 }
 
+// Quirk(temp_handle_vec_alloc): allocates a temporary u32[>..] handle vector on
+// each call to unpack BindGroupLayout handles before pipeline layout creation.
+// Cost: heap allocation occurs on every pipeline layout build instead of stack.
 fn create_pipeline_layout(
     dev:     Device,
     layouts: const BindGroupLayout[:],
